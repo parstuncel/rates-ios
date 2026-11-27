@@ -8,6 +8,8 @@ Rates are the European Central Bank reference rates, served by [frankfurter.dev]
 ![Swift 6](https://img.shields.io/badge/Swift-6-orange)
 ![iOS 17+](https://img.shields.io/badge/iOS-17%2B-blue)
 
+📝 **Write-up:** [Rules First, Model Second: Adding On-Device AI to a SwiftUI App](https://pars-tuncel.medium.com/rules-first-model-second-adding-on-device-ai-to-a-swiftui-app-cfe281db2f29) explains the smart input design on Medium.
+
 | Converter | Asked in plain English | Dark mode |
 |---|---|---|
 | <img src="docs/main.png" width="250"> | <img src="docs/ai.png" width="250"> | <img src="docs/dark.png" width="250"> |
