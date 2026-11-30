@@ -1,0 +1,78 @@
+# Lanes for Rates. Run with `bundle exec fastlane <lane>` from the repository root.
+#
+#   tests  – package tests plus a Simulator build. CI runs this on every push.
+#   beta   – signed Release build, uploaded to TestFlight. Needs the secrets below.
+#
+# `beta` signs with Xcode's automatic (cloud-managed) signing, authenticated by an
+# App Store Connect API key, so no certificates or profiles live in the repository:
+#   ASC_KEY_ID, ASC_ISSUER_ID  – from App Store Connect › Users and Access › Integrations
+#   ASC_KEY_CONTENT            – the .p8 key, base64-encoded
+#   TEAM_ID                    – the Apple Developer team ID
+
+require "base64"
+require "tmpdir"
+
+default_platform(:ios)
+
+PROJECT = "Rates.xcodeproj"
+SCHEME = "Rates"
+
+platform :ios do
+  desc "Run the RatesKit package tests and build the app for the iOS Simulator"
+  lane :tests do
+    Dir.chdir("../Packages/RatesKit") do
+      sh("swift", "test")
+    end
+    Dir.chdir("..") do
+      sh(
+        "xcodebuild", "build",
+        "-project", PROJECT,
+        "-scheme", SCHEME,
+        "-destination", "generic/platform=iOS Simulator",
+        "CODE_SIGNING_ALLOWED=NO"
+      )
+    end
+  end
+
+  desc "Build a signed Release and upload it to TestFlight"
+  lane :beta do
+    setup_ci if ENV["CI"]
+
+    key_id = ENV.fetch("ASC_KEY_ID")
+    issuer_id = ENV.fetch("ASC_ISSUER_ID")
+    key_content = ENV.fetch("ASC_KEY_CONTENT")
+    team_id = ENV.fetch("TEAM_ID")
+
+    api_key = app_store_connect_api_key(
+      key_id: key_id,
+      issuer_id: issuer_id,
+      key_content: key_content,
+      is_key_content_base64: true
+    )
+
+    # Every upload needs a unique build number: one more than the latest on TestFlight.
+    build_number = latest_testflight_build_number(api_key: api_key, initial_build_number: 0) + 1
+
+    Dir.mktmpdir do |dir|
+      # xcodebuild reads the key from a file for -allowProvisioningUpdates.
+      key_path = File.join(dir, "AuthKey_#{key_id}.p8")
+      File.write(key_path, Base64.decode64(key_content))
+      auth = "-allowProvisioningUpdates " \
+             "-authenticationKeyPath #{key_path} " \
+             "-authenticationKeyID #{key_id} " \
+             "-authenticationKeyIssuerID #{issuer_id}"
+
+      build_app(
+        project: PROJECT,
+        scheme: SCHEME,
+        configuration: "Release",
+        export_method: "app-store",
+        output_directory: "build",
+        xcargs: "DEVELOPMENT_TEAM=#{team_id} CURRENT_PROJECT_VERSION=#{build_number} #{auth}",
+        export_xcargs: auth
+      )
+    end
+
+    upload_to_testflight(api_key: api_key, skip_waiting_for_build_processing: true)
+  end
+end

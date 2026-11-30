@@ -10,6 +10,7 @@ let package = Package(
         .library(name: "SmartInput", targets: ["SmartInput"]),
         .library(name: "DesignSystem", targets: ["DesignSystem"]),
         .library(name: "ConverterFeature", targets: ["ConverterFeature"]),
+        .library(name: "AppUpdate", targets: ["AppUpdate"]),
     ],
     targets: [
         // HTTP client, retry with backoff, SPKI certificate pinning. Knows nothing about currencies.
@@ -22,10 +23,13 @@ let package = Package(
         .target(name: "DesignSystem"),
         // The converter screen: view model and SwiftUI views.
         .target(name: "ConverterFeature", dependencies: ["RatesCore", "SmartInput", "DesignSystem"]),
+        // Remote update policy: optional and required (force) updates, cached for offline use.
+        .target(name: "AppUpdate", dependencies: ["Networking"]),
 
         .testTarget(name: "NetworkingTests", dependencies: ["Networking"], resources: [.copy("Fixtures")]),
         .testTarget(name: "RatesCoreTests", dependencies: ["RatesCore", "Networking"]),
         .testTarget(name: "SmartInputTests", dependencies: ["SmartInput"]),
         .testTarget(name: "ConverterFeatureTests", dependencies: ["ConverterFeature", "RatesCore", "SmartInput"]),
+        .testTarget(name: "AppUpdateTests", dependencies: ["AppUpdate", "Networking"]),
     ]
 )

@@ -1,3 +1,4 @@
+import AppUpdate
 import ConverterFeature
 import Networking
 import RatesCore
@@ -7,14 +8,41 @@ import SwiftUI
 @main
 struct RatesApp: App {
     @State private var model = RatesApp.makeModel()
+    @State private var updateGate = UpdateGateModel(checker: RatesApp.makeUpdateChecker())
 
     var body: some Scene {
         WindowGroup {
             ConverterView(model: model)
+                .updateGate(updateGate)
                 #if DEBUG
                 .task { await runLaunchQuery() }
                 #endif
         }
+    }
+
+    /// The update policy lives in this repository, so a release can be made mandatory
+    /// by editing one JSON file.
+    static let updatePolicyURL = URL(string: "https://raw.githubusercontent.com/parstuncel/rates-ios/main/config/update-policy.json")!
+
+    private static func makeUpdateChecker() -> UpdateChecker? {
+        #if DEBUG
+        // `-update-policy required|available` simulates a policy, for screenshots and demos.
+        let arguments = ProcessInfo.processInfo.arguments
+        if let index = arguments.firstIndex(of: "-update-policy"), index + 1 < arguments.count {
+            let policy = arguments[index + 1] == "required"
+                ? UpdatePolicy(minimumVersion: "99.0", latestVersion: "99.0", storeURL: URL(string: "https://apps.apple.com"))
+                : UpdatePolicy(minimumVersion: "1.0", latestVersion: "99.0", storeURL: URL(string: "https://apps.apple.com"))
+            return UpdateChecker(source: FixedPolicySource(policy: policy), store: InMemoryUpdatePolicyStore(), installed: AppVersion("1.0")!)
+        }
+        if arguments.contains("-sample-data") { return nil }
+        #endif
+
+        guard let installed = AppVersion.current() else { return nil }
+        return UpdateChecker(
+            source: RemoteUpdatePolicySource(url: updatePolicyURL),
+            store: UserDefaultsUpdatePolicyStore(),
+            installed: installed
+        )
     }
 
     #if DEBUG
@@ -49,3 +77,11 @@ struct RatesApp: App {
         )
     }
 }
+
+#if DEBUG
+/// Returns a fixed policy, for the `-update-policy` launch argument.
+private struct FixedPolicySource: UpdatePolicySource {
+    let policy: UpdatePolicy
+    func fetchPolicy() async throws -> UpdatePolicy { policy }
+}
+#endif

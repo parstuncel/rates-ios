@@ -6,24 +6,14 @@ on:
   pull_request:
 
 jobs:
-  test:
-    name: Package tests
+  tests:
+    name: Tests and Simulator build (fastlane)
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
-      - name: Run tests
-        working-directory: Packages/RatesKit
-        run: swift test
-
-  build:
-    name: App build (iOS Simulator)
-    runs-on: macos-15
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build
-        run: |
-          xcodebuild build \
-            -project Rates.xcodeproj \
-            -scheme Rates \
-            -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+      - name: Run the tests lane
+        run: bundle exec fastlane tests

@@ -11,6 +11,7 @@
 		AA0000000000000000000013 /* RatesCore in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000014 /* RatesCore */; };
 		AA0000000000000000000015 /* Networking in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000016 /* Networking */; };
 		AA0000000000000000000017 /* SmartInput in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000018 /* SmartInput */; };
+		AA0000000000000000000031 /* AppUpdate in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000032 /* AppUpdate */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -34,6 +35,7 @@
 				AA0000000000000000000013 /* RatesCore in Frameworks */,
 				AA0000000000000000000015 /* Networking in Frameworks */,
 				AA0000000000000000000017 /* SmartInput in Frameworks */,
+				AA0000000000000000000031 /* AppUpdate in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -80,6 +82,7 @@
 				AA0000000000000000000014 /* RatesCore */,
 				AA0000000000000000000016 /* Networking */,
 				AA0000000000000000000018 /* SmartInput */,
+				AA0000000000000000000032 /* AppUpdate */,
 			);
 			productName = Rates;
 			productReference = AA0000000000000000000001 /* Rates.app */;
@@ -189,6 +192,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Rates;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -213,6 +217,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Rates;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -278,6 +283,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = AA000000000000000000000A /* XCLocalSwiftPackageReference "Packages/RatesKit" */;
 			productName = SmartInput;
+		};
+		AA0000000000000000000032 /* AppUpdate */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AA000000000000000000000A /* XCLocalSwiftPackageReference "Packages/RatesKit" */;
+			productName = AppUpdate;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
